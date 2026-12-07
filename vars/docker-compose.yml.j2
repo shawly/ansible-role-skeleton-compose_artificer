@@ -9,6 +9,9 @@ services:
     volumes: []
     networks:
       default:
+      traefik_net:
 
-networks: {}
+networks:
+  traefik_net:
+    external: true
 volumes: {}

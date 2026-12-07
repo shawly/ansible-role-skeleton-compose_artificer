@@ -3,6 +3,27 @@
 
 {{ role_name }}_default_compose_project_dirs: {}
 
+{% set r = role_name -%}
+{% set n = role_name | replace('_', '-') -%}
+# Written to the host's Traefik route directory as <project>.yml
+{{ r }}_default_traefik_config:
+  http:
+    routers:
+      {{ n }}:
+        rule: Host(`{{ '{{ ' ~ r ~ '_traefik_subdomain }}' }}.{{ '{{ ' ~ r ~ '_traefik_domain }}' }}`)
+        entryPoints:
+          - web-secure
+        middlewares:
+          - secHeaders@file
+        service: {{ n }}
+        tls:
+          certResolver: cloudflare
+    services:
+      {{ n }}:
+        loadBalancer:
+          servers:
+            - url: http://{{ '{{ ' ~ r ~ '_container_name | default(' ~ r ~ '_compose_project_name) }}' }}:{{ '{{ ' ~ r ~ '_traefik_port }}' }}
+
 {{ role_name }}_unraid_description: A brief description of the role goes here.
 # {{ role_name }}_unraid_webui: https://{{ '{{ ' ~ role_name ~ '_traefik_subdomain }}' }}.{{ '{{ ' ~ role_name ~ '_traefik_domain }}' }}
 # {{ role_name }}_unraid_icon: /override/icon/path/icon.png
